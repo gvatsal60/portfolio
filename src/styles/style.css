@@ -1,10 +1,10 @@
-/*-----------------------------------*\
+/* -----------------------------------*\
   #style.css
-\*-----------------------------------*/
+\*----------------------------------- */
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #CUSTOM PROPERTY
-\*-----------------------------------*/
+\*----------------------------------- */
 
 :root {
   /**
@@ -15,51 +15,51 @@
 
   --bg-gradient-onyx: linear-gradient(
     to bottom right,
-    hsl(240, 1%, 25%) 3%,
-    hsl(0, 0%, 19%) 97%
+    hsl(240deg 1% 25%) 3%,
+    hsl(0deg 0% 19%) 97%
   );
   --bg-gradient-jet: linear-gradient(
       to bottom right,
-      hsla(240, 1%, 18%, 0.251) 0%,
-      hsla(240, 2%, 11%, 0) 100%
+      hsl(240deg 1% 18% / 25.1%) 0%,
+      hsl(240deg 2% 11% / 0%) 100%
     ),
-    hsl(240, 2%, 13%);
+    hsl(240deg 2% 13%);
   --bg-gradient-yellow-1: linear-gradient(
     to bottom right,
-    hsl(45, 100%, 71%) 0%,
-    hsla(36, 100%, 69%, 0) 50%
+    hsl(45deg 100% 71%) 0%,
+    hsl(36deg 100% 69% / 0%) 50%
   );
   --bg-gradient-yellow-2: linear-gradient(
       135deg,
-      hsla(45, 100%, 71%, 0.251) 0%,
-      hsla(35, 100%, 68%, 0) 59.86%
+      hsl(45deg 100% 71% / 25.1%) 0%,
+      hsl(35deg 100% 68% / 0%) 59.86%
     ),
-    hsl(240, 2%, 13%);
+    hsl(240deg 2% 13%);
   --border-gradient-onyx: linear-gradient(
     to bottom right,
-    hsl(0, 0%, 25%) 0%,
-    hsla(0, 0%, 25%, 0) 50%
+    hsl(0deg 0% 25%) 0%,
+    hsl(0deg 0% 25% / 0%) 50%
   );
   --text-gradient-yellow: linear-gradient(
     to right,
-    hsl(45, 100%, 72%),
-    hsl(35, 100%, 68%)
+    hsl(45deg 100% 72%),
+    hsl(35deg 100% 68%)
   );
 
   /* solid */
 
-  --jet: hsl(0, 0%, 22%);
-  --onyx: hsl(240, 1%, 17%);
-  --eerie-black-1: hsl(240, 2%, 13%);
-  --eerie-black-2: hsl(240, 2%, 12%);
-  --smoky-black: hsl(0, 0%, 7%);
-  --white-1: hsl(0, 0%, 100%);
-  --white-2: hsl(0, 0%, 98%);
-  --orange-yellow-crayola: hsl(45, 100%, 72%);
-  --vegas-gold: hsl(45, 54%, 58%);
-  --light-gray: hsl(0, 0%, 84%);
-  --light-gray-70: hsla(0, 0%, 84%, 0.7);
-  --bittersweet-shimmer: hsl(0, 43%, 51%);
+  --jet: hsl(0deg 0% 22%);
+  --onyx: hsl(240deg 1% 17%);
+  --eerie-black-1: hsl(240deg 2% 13%);
+  --eerie-black-2: hsl(240deg 2% 12%);
+  --smoky-black: hsl(0deg 0% 7%);
+  --white-1: hsl(0deg 0% 100%);
+  --white-2: hsl(0deg 0% 98%);
+  --orange-yellow-crayola: hsl(45deg 100% 72%);
+  --vegas-gold: hsl(45deg 54% 58%);
+  --light-gray: hsl(0deg 0% 84%);
+  --light-gray-70: hsl(0deg 0% 84% / 70%);
+  --bittersweet-shimmer: hsl(0deg 43% 51%);
 
   /**
    * typography
@@ -88,11 +88,11 @@
    * shadow
    */
 
-  --shadow-1: -4px 8px 24px hsla(0, 0%, 0%, 0.25);
-  --shadow-2: 0 16px 30px hsla(0, 0%, 0%, 0.25);
-  --shadow-3: 0 16px 40px hsla(0, 0%, 0%, 0.25);
-  --shadow-4: 0 25px 50px hsla(0, 0%, 0%, 0.15);
-  --shadow-5: 0 24px 80px hsla(0, 0%, 0%, 0.25);
+  --shadow-1: -4px 8px 24px hsl(0deg 0% 0% / 25%);
+  --shadow-2: 0 16px 30px hsl(0deg 0% 0% / 25%);
+  --shadow-3: 0 16px 40px hsl(0deg 0% 0% / 25%);
+  --shadow-4: 0 25px 50px hsl(0deg 0% 0% / 15%);
+  --shadow-5: 0 24px 80px hsl(0deg 0% 0% / 25%);
 
   /**
    * transition
@@ -102,9 +102,9 @@
   --transition-2: 0.5s ease-in-out;
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #RESET
-\*-----------------------------------*/
+\*----------------------------------- */
 
 *,
 *::before,
@@ -164,9 +164,9 @@ body {
   background: var(--smoky-black);
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #REUSED STYLE
-\*-----------------------------------*/
+\*----------------------------------- */
 
 .sidebar,
 article {
@@ -258,6 +258,7 @@ article.active {
 }
 
 .article-title {
+  margin-bottom: 30px;
   padding-bottom: 7px;
   position: relative;
 }
@@ -277,6 +278,7 @@ article.active {
   /* for vertical scrollbar */
   height: 5px;
   width: 5px;
+
   /* for horizontal scrollbar */
 }
 
@@ -314,9 +316,9 @@ article.active {
   z-index: -1;
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #MAIN
-\*-----------------------------------*/
+\*----------------------------------- */
 
 main {
   margin: 15px 12px;
@@ -324,9 +326,9 @@ main {
   min-width: 259px;
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #SIDEBAR
-\*-----------------------------------*/
+\*----------------------------------- */
 
 .sidebar {
   margin-bottom: 15px;
@@ -471,13 +473,13 @@ main {
   color: var(--light-gray);
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #NAVBAR
-\*-----------------------------------*/
+\*----------------------------------- */
 
 .navbar {
   backdrop-filter: blur(10px);
-  background: hsla(240, 1%, 17%, 0.75);
+  background: hsl(240deg 1% 17% / 75%);
   border: 1px solid var(--jet);
   border-radius: 12px 12px 0 0;
   bottom: 0;
@@ -512,9 +514,9 @@ main {
   color: var(--orange-yellow-crayola);
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #ABOUT
-\*-----------------------------------*/
+\*----------------------------------- */
 
 .about .article-title {
   margin-bottom: 15px;
@@ -677,7 +679,7 @@ main {
 }
 
 .overlay {
-  background: hsl(0, 0%, 5%);
+  background: hsl(0deg 0% 5%);
   height: 100vh;
   left: 0;
   opacity: 0;
@@ -787,7 +789,6 @@ main {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   padding: 25px;
-  padding-bottom: 25px;
   scroll-behavior: smooth;
   scroll-padding-inline: 25px;
   scroll-snap-type: inline mandatory;
@@ -808,13 +809,9 @@ main {
   filter: grayscale(0);
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #RESUME
-\*-----------------------------------*/
-
-.article-title {
-  margin-bottom: 30px;
-}
+\*----------------------------------- */
 
 /**
  * education and experience
@@ -926,9 +923,9 @@ main {
   height: 100%;
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #CONTACT
-\*-----------------------------------*/
+\*----------------------------------- */
 
 .mapbox {
   border: 1px solid var(--jet);
@@ -1058,15 +1055,15 @@ textarea.form-input::-webkit-resizer {
   margin-top: 20px;
 }
 
-/*-----------------------------------*\
+/* -----------------------------------*\
   #RESPONSIVE
-\*-----------------------------------*/
+\*----------------------------------- */
 
 /**
  * responsive larger than 450px screen
  */
 
-@media (min-width: 450px) {
+@media (width >= 450px) {
   /**
    * client
    */
@@ -1080,7 +1077,7 @@ textarea.form-input::-webkit-resizer {
  * responsive larger than 580px screen
  */
 
-@media (min-width: 580px) {
+@media (width >= 580px) {
   /**
    * CUSTOM PROPERTY
    */
@@ -1376,6 +1373,7 @@ textarea.form-input::-webkit-resizer {
 
   .form-btn {
     --fs-6: 16px;
+
     padding: 16px 20px;
   }
 
@@ -1388,7 +1386,7 @@ textarea.form-input::-webkit-resizer {
  * responsive larger than 768px screen
  */
 
-@media (min-width: 768px) {
+@media (width >= 768px) {
   /**
    * REUSED STYLE
    */
@@ -1452,7 +1450,7 @@ textarea.form-input::-webkit-resizer {
  * responsive larger than 1024px screen
  */
 
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   /**
    * CUSTOM PROPERTY
    */
@@ -1462,9 +1460,9 @@ textarea.form-input::-webkit-resizer {
     * shadow
     */
 
-    --shadow-1: -4px 8px 24px hsla(0, 0%, 0%, 0.125);
-    --shadow-2: 0 16px 30px hsla(0, 0%, 0%, 0.125);
-    --shadow-3: 0 16px 40px hsla(0, 0%, 0%, 0.125);
+    --shadow-1: -4px 8px 24px hsl(0deg 0% 0% / 12.5%);
+    --shadow-2: 0 16px 30px hsl(0deg 0% 0% / 12.5%);
+    --shadow-3: 0 16px 40px hsl(0deg 0% 0% / 12.5%);
   }
 
   /**
@@ -1497,13 +1495,10 @@ textarea.form-input::-webkit-resizer {
 
   .navbar {
     border-radius: 0 20px;
-    bottom: auto;
+    inset: 0 0 auto auto;
     box-shadow: none;
-    left: auto;
     padding: 0 20px;
     position: absolute;
-    right: 0;
-    top: 0;
     width: max-content;
   }
 
@@ -1544,7 +1539,7 @@ textarea.form-input::-webkit-resizer {
  * responsive larger than 1250px screen
  */
 
-@media (min-width: 1250px) {
+@media (width >= 1250px) {
   /**
    * RESET
    */
@@ -1558,15 +1553,15 @@ textarea.form-input::-webkit-resizer {
   }
 
   body::-webkit-scrollbar-thumb {
-    background: hsla(0, 0%, 100%, 0.1);
+    background: hsl(0deg 0% 100% / 10%);
     border: 5px solid var(--smoky-black);
     border-radius: 20px;
-    box-shadow: inset 1px 1px 0 hsla(0, 0%, 100%, 0.11),
-      inset -1px -1px 0 hsla(0, 0%, 100%, 0.11);
+    box-shadow: inset 1px 1px 0 hsl(0deg 0% 100% / 11%),
+      inset -1px -1px 0 hsl(0deg 0% 100% / 11%);
   }
 
   body::-webkit-scrollbar-thumb:hover {
-    background: hsla(0, 0%, 100%, 0.15);
+    background: hsl(0deg 0% 100% / 15%);
   }
 
   body::-webkit-scrollbar-button {
@@ -1657,6 +1652,7 @@ textarea.form-input::-webkit-resizer {
 
   .contact-info :is(.contact-link, time, address) {
     --fs-7: 14px;
+
     font-weight: var(--fw-300);
   }
 
