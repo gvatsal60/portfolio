@@ -32,36 +32,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const pages = document.querySelectorAll("[data-page]");
 
   // Add click event listeners to navigation links
-  if (navigationLinks) {
-    navigationLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        const targetPage = link.textContent.trim().toLowerCase();
+  navigationLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetPage = link.textContent.trim().toLowerCase();
 
-        // Toggle active class for pages
-        if (pages) {
-          pages.forEach((page) => {
-            if (page.dataset.page === targetPage) {
-              page.classList.add("active");
-            } else {
-              page.classList.remove("active");
-            }
-          });
-        }
-
-        // Toggle active class for navigation links
-        navigationLinks.forEach((navLink) => {
-          if (navLink === link) {
-            navLink.classList.add("active");
-          } else {
-            navLink.classList.remove("active");
-          }
-        });
-
-        // Scroll to the top of the page
-        window.scrollTo(0, 0);
+      // Toggle active class for pages
+      pages.forEach((page) => {
+        page.classList.toggle("active", page.dataset.page === targetPage);
       });
+
+      // Toggle active class for navigation links
+      navigationLinks.forEach((navLink) => {
+        navLink.classList.toggle("active", navLink === link);
+      });
+
+      // Scroll to the top of the page
+      window.scrollTo(0, 0);
     });
-  }
+  });
 
   const contactForm = document.getElementById("contactForm");
   const thankYouMessage = document.getElementById("thankYouMessage");
