@@ -25,11 +25,11 @@ DIRECTORY = os.getenv(
 )
 
 # A front matter block: "---" on the first line, up to the next "---" line.
-FRONT_MATTER = re.compile(
-    rb"\A---\r?\n.*?^---[ \t]*\r?\n", re.DOTALL | re.MULTILINE)
+FRONT_MATTER_RE = rb"\A---\r?\n.*?^---[ \t]*\r?\n"
+FRONT_MATTER = re.compile(FRONT_MATTER_RE, re.DOTALL | re.MULTILINE)
 # {{ site.name | default: 'fallback' }}  ->  fallback
-LIQUID_DEFAULT = re.compile(
-    rb"\{\{\s*[\w.]+\s*\|\s*default:\s*(['\"])(.*?)\1\s*\}\}")
+LIQUID_DEFAULT_RE = rb"\{\{\s*[\w.]+\s*\|\s*default:\s*(['\"])(.*?)\1\s*\}\}"
+LIQUID_DEFAULT = re.compile(LIQUID_DEFAULT_RE)
 
 
 def html_pages() -> dict[str, str]:
@@ -42,9 +42,12 @@ def html_pages() -> dict[str, str]:
     for folder, _, names in os.walk(DIRECTORY):
         for name in names:
             file_path = os.path.join(folder, name)
-            if not name.endswith((".html", ".htm")) or os.path.islink(file_path):
+            if not name.endswith((".html", ".htm")):
                 continue
-            url = "/" + os.path.relpath(file_path, DIRECTORY).replace(os.sep, "/")
+            if os.path.islink(file_path):
+                continue
+            rel_path = os.path.relpath(file_path, DIRECTORY)
+            url = "/" + rel_path.replace(os.sep, "/")
             pages[url] = file_path
             if name == "index.html":
                 pages[url[: -len("index.html")]] = file_path
