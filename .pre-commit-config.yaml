@@ -1,4 +1,4 @@
-# Canonical pre-commit configuration - identical across all repositories and branches.
+# Canonical pre-commit configuration shared across repositories.
 # Managed by gvatsal60/.github; keep in sync when hooks are added or upgraded.
 repos:
   # Syncs pre-commit dependencies with the latest versions.
@@ -53,12 +53,12 @@ repos:
       - id: python-use-type-annotations
   # ESLint for linting JavaScript and TypeScript files
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: "v10.13.0"
+    rev: "v10.17.0"
     hooks:
       - id: eslint
   # Runs mypy to check Python type annotations.
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: "v2.4.0"
+    rev: "v2.5.0"
     hooks:
       - id: mypy
   # Pyupgrade for modernizing Python syntax
@@ -81,16 +81,14 @@ repos:
     rev: "7.4.1"
     hooks:
       - id: flake8
-  # Clang-format for formatting C, C++, and JavaScript files
+        args: [--max-line-length=88]
+  # Clang-format for formatting C, C++, and Java files
+  # (JS/JSON are owned by eslint/jshint/pretty-format-json)
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: "v23.1.1"
     hooks:
       - id: clang-format
-  # ESLint for linting JavaScript and TypeScript files
-  - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: "v10.11.0"
-    hooks:
-      - id: eslint
+        types_or: [c, c++, cuda, java]
   # Lints SCSS files to enforce style and best practices.
   - repo: https://github.com/pre-commit/mirrors-scss-lint
     rev: "v0.60.0"
@@ -106,11 +104,14 @@ repos:
     rev: "v2.0.0"
     hooks:
       - id: fixmyjs
-  # Runs CSSLint to check CSS files for errors and stylistic issues.
-  - repo: https://github.com/pre-commit/mirrors-csslint
-    rev: "v1.0.5"
+  # Runs Stylelint to check CSS files for errors and stylistic issues.
+  - repo: https://github.com/thibaudcolas/pre-commit-stylelint
+    rev: "v18.3.0"
     hooks:
-      - id: csslint
+      - id: stylelint
+        additional_dependencies:
+          - stylelint@18.3.0
+          - stylelint-config-standard@41.1.0
   # Nbstripout for stripping output from Jupyter Notebooks
   - repo: https://github.com/kynan/nbstripout
     rev: "0.9.1"
@@ -118,7 +119,7 @@ repos:
       - id: nbstripout
   # shfmt hook for formatting shell scripts
   - repo: https://github.com/scop/pre-commit-shfmt
-    rev: "v3.14.1-1"
+    rev: v3.15.0-1
     hooks:
       - id: shfmt
         name: shfmt
@@ -126,7 +127,7 @@ repos:
         args: ['-i', '4']
   # ShellCheck hook for linting shell scripts
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: "v0.11.0.1-1"
+    rev: "v0.12.0.1"
     hooks:
       - id: shellcheck
         name: shellcheck
@@ -165,7 +166,6 @@ repos:
   - repo: https://github.com/sqlfluff/sqlfluff
     rev: "4.3.0"
     hooks:
-      - id: sqlfluff-lint
       - id: sqlfluff-fix
   # RuboCop for linting Ruby files
   - repo: https://github.com/rubocop/rubocop
@@ -191,7 +191,7 @@ repos:
         entry: cmd --githook pre-commit
   # Markdownlint for linting Markdown files
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: "v0.23.3"
+    rev: "v0.25.0"
     hooks:
       - id: markdownlint-cli2
         args: [--fix]
