@@ -25,6 +25,22 @@ and responsive design.
 - **Pre-commit Hooks**: Ensures code quality with automated checks.
 - **GitHub Actions**: Automates deployment and CI/CD workflows.
 
+## Run locally
+
+```sh
+make serve             # Python server, prints the local URL (random free port)
+PORT=8000 make serve   # fixed port
+make docker-serve      # serve from a python:3.12-alpine container
+make docker-clean      # stop the Docker container
+make jekyll-serve      # build with Jekyll instead (needs Ruby and bundler)
+make help              # list all targets
+```
+
+[`serve.py`](serve.py) serves `src/` the way GitHub Pages does: it strips the Jekyll
+front matter and fills in the `default:` value of Liquid tags such as
+`{{ site.resume_url | default: '#' }}`. The real resume and contact URLs are only
+injected during the GitHub Actions build, so locally those links point to `#`.
+
 ## Contributing
 
 Contributions are welcome! Please read our
