@@ -24,9 +24,11 @@ DIRECTORY = os.getenv(
 )
 
 # A front matter block: "---" on the first line, up to the next "---" line.
-FRONT_MATTER = re.compile(rb"\A---\r?\n.*?^---[ \t]*\r?\n", re.DOTALL | re.MULTILINE)
+FRONT_MATTER = re.compile(
+    rb"\A---\r?\n.*?^---[ \t]*\r?\n", re.DOTALL | re.MULTILINE)
 # {{ site.name | default: 'fallback' }}  ->  fallback
-LIQUID_DEFAULT = re.compile(rb"\{\{\s*[\w.]+\s*\|\s*default:\s*(['\"])(.*?)\1\s*\}\}")
+LIQUID_DEFAULT = re.compile(
+    rb"\{\{\s*[\w.]+\s*\|\s*default:\s*(['\"])(.*?)\1\s*\}\}")
 
 
 class PagesHandler(SimpleHTTPRequestHandler):
