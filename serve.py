@@ -18,7 +18,7 @@ from typing import BinaryIO
 from urllib.parse import unquote, urlsplit
 
 # Configuration
-HOST = os.getenv("HOST", "0.0.0.0")
+HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "0"))
 DIRECTORY = os.getenv(
     "SRC_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")

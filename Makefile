@@ -30,14 +30,27 @@ JEKYLL_BUILD := bundle exec jekyll build --incremental --source $(SRC_PATH) --de
 JEKYLL_SERVE := bundle exec jekyll serve --incremental --source $(SRC_PATH) --destination $(DEST_PATH)
 
 # Local preview server (serve.py) settings
-HOST ?= 0.0.0.0
+# Loopback only by default; use HOST=0.0.0.0 to open it to your network.
+HOST ?= 127.0.0.1
 PORT ?= 0
-DOCKER_NAME := portfolio
+DOCKER_NAME := portfolio-preview
+DOCKER_LABEL := app.portfolio.preview=true
 DOCKER_IMAGE := python:3.12-alpine
-DOCKER_RUN := docker run --name $(DOCKER_NAME) --rm -d -p 8080 \
-	-e HOST=$(HOST) -e PORT=8080 -e SRC_DIR=/app/src \
-	-v "$(CURDIR)/src:/app/src:ro" -v "$(CURDIR)/serve.py:/app/serve.py:ro" \
-	-w /app $(DOCKER_IMAGE) python3 serve.py
+# The host port is published on 127.0.0.1 only; inside the container the
+# server must listen on all interfaces so Docker can reach it.
+DOCKER_RUN := docker run --name $(DOCKER_NAME) --label $(DOCKER_LABEL) \
+	--rm -d -p 127.0.0.1::8080 -e HOST=0.0.0.0 -e PORT=8080 \
+	-e SRC_DIR=/app/src -v "$(CURDIR)/src:/app/src:ro" \
+	-v "$(CURDIR)/serve.py:/app/serve.py:ro" -w /app \
+	$(DOCKER_IMAGE) python3 serve.py
+
+# Waits for the container's published port, then prints the URL. Fails (and
+# shows the container logs) when the preview did not start.
+DOCKER_WAIT = for i in 1 2 3 4 5 6 7 8 9 10; do \
+	addr=$$(docker port $(DOCKER_NAME) 8080/tcp 2>/dev/null | head -1); \
+	[ -z "$$addr" ] || { echo "Site: http://$$addr"; exit 0; }; \
+	sleep 0.5; \
+done; docker logs $(DOCKER_NAME); echo "Preview failed to start"; exit 1
 
 # Default target to serve the site
 all: serve ## Serve the site locally
@@ -60,12 +73,12 @@ serve: ## Serve the site locally with Python (no Ruby needed)
 	@HOST=$(HOST) PORT=$(PORT) python3 serve.py
 
 docker-serve: docker-clean ## Serve the site locally in Docker
-	@$(DOCKER_RUN)
-	@sleep 1
-	@echo "Site: http://localhost:$$(docker port $(DOCKER_NAME) 8080 | head -1 | sed 's/.*://')"
+	@$(DOCKER_RUN) >/dev/null
+	@$(DOCKER_WAIT)
 
-docker-clean: ## Remove the Docker container
-	@docker rm -f $(DOCKER_NAME) 2>/dev/null || true
+docker-clean: ## Remove the preview container (only ones this Makefile started)
+	@ids=$$(docker ps -aq --filter label=$(DOCKER_LABEL)) && \
+		{ [ -z "$$ids" ] || docker rm -f $$ids >/dev/null; }
 
 test: install ## Run tests
 	@echo "Running tests..."
