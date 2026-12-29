@@ -15,6 +15,7 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from typing import BinaryIO
+from urllib.parse import unquote, urlsplit
 
 # Configuration
 HOST = os.getenv("HOST", "0.0.0.0")
@@ -31,20 +32,36 @@ LIQUID_DEFAULT = re.compile(
     rb"\{\{\s*[\w.]+\s*\|\s*default:\s*(['\"])(.*?)\1\s*\}\}")
 
 
+def html_pages() -> dict[str, str]:
+    """Map URL paths to the HTML files under DIRECTORY.
+
+    The request path is only used as a lookup key in this map, never to build
+    a file path, so a request cannot reach files outside DIRECTORY.
+    """
+    pages: dict[str, str] = {}
+    for folder, _, names in os.walk(DIRECTORY):
+        for name in names:
+            file_path = os.path.join(folder, name)
+            if not name.endswith((".html", ".htm")) or os.path.islink(file_path):
+                continue
+            url = "/" + os.path.relpath(file_path, DIRECTORY).replace(os.sep, "/")
+            pages[url] = file_path
+            if name == "index.html":
+                pages[url[: -len("index.html")]] = file_path
+    return pages
+
+
 class PagesHandler(SimpleHTTPRequestHandler):
     """Static file handler that renders HTML the way Jekyll would."""
 
     def send_head(self) -> BytesIO | BinaryIO | None:
-        path = self.translate_path(self.path)
-        if os.path.isdir(path):
-            # Let the base class handle redirects ("/dir" -> "/dir/") first.
-            if not self.path.split("?", 1)[0].endswith("/"):
-                return super().send_head()
-            path = os.path.join(path, "index.html")
-        if not path.endswith((".html", ".htm")) or not os.path.isfile(path):
+        url = unquote(urlsplit(self.path).path)
+        file_path = html_pages().get(url)
+        if file_path is None:
+            # Not an HTML page: the standard handler serves it (or sends 404).
             return super().send_head()
         try:
-            with open(path, "rb") as f:
+            with open(file_path, "rb") as f:
                 mtime = os.fstat(f.fileno()).st_mtime
                 raw = f.read()
         except OSError:
