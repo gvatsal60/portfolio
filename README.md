@@ -30,7 +30,7 @@ and responsive design.
 ```sh
 make serve             # Python server on 127.0.0.1, prints the URL (random free port)
 PORT=8000 make serve   # fixed port
-HOST=0.0.0.0 make serve  # reachable from your network, e.g. a phone on the same Wi-Fi
+HOST=0.0.0.0 make serve  # reachable from your network (also prints the network URL for a phone)
 make docker-serve      # python:3.12-alpine container, published on 127.0.0.1 only
 make docker-clean      # remove the preview container
 make jekyll-serve      # build with Jekyll instead (needs Ruby and bundler)

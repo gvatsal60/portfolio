@@ -6,22 +6,37 @@
 # local preview renders like the live site instead of falling into quirks mode
 # or showing raw ``{{ ... }}`` text. Only the ``default:`` fallback is applied;
 # the real URLs are injected by the GitHub Actions workflow, never used locally.
+#
+# Only files that were found by scanning ``src/`` are served. A request path is
+# normalised and used as a lookup key, never to build a file path.
 
 import os
 import re
+import socket
+import stat
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
+from posixpath import normpath
 from typing import BinaryIO
 from urllib.parse import unquote, urlsplit
 
 # Configuration
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "0"))
-DIRECTORY = os.getenv(
-    "SRC_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
-)
+SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
+DIRECTORY = os.path.realpath(os.getenv("SRC_DIR", SRC_DIR))
+# Host headers accepted by the server ("*" accepts any). While the server is
+# bound to loopback only local names are accepted, which stops DNS rebinding.
+ALLOWED_HOSTS = {
+    name.strip().lower()
+    for name in os.getenv(
+        "ALLOWED_HOSTS", ",".join(LOOPBACK) if HOST in LOOPBACK else "*"
+    ).split(",")
+    if name.strip()
+}
 
 # A front matter block: "---" on the first line, up to the next "---" line.
 FRONT_MATTER_RE = rb"\A---\r?\n.*?^---[ \t]*\r?\n"
@@ -29,48 +44,87 @@ FRONT_MATTER = re.compile(FRONT_MATTER_RE, re.DOTALL | re.MULTILINE)
 # {{ site.name | default: 'fallback' }}  ->  fallback
 LIQUID_DEFAULT_RE = rb"\{\{\s*[\w.]+\s*\|\s*default:\s*(['\"])(.*?)\1\s*\}\}"
 LIQUID_DEFAULT = re.compile(LIQUID_DEFAULT_RE)
+HTML_SUFFIXES = (".html", ".htm")
 
 
-def html_pages() -> dict[str, str]:
-    """Map URL paths to the HTML files under DIRECTORY."""
-    # The request path is only used as a lookup key in this map, never to
-    # build a file path, so a request cannot reach files outside DIRECTORY.
-    pages: dict[str, str] = {}
+def inside_directory(path: str) -> bool:
+    """Return True when the real path of ``path`` is inside DIRECTORY."""
+    return os.path.commonpath([DIRECTORY, os.path.realpath(path)]) == DIRECTORY
+
+
+def site_files() -> dict[str, str]:
+    """Map URL paths to the files under DIRECTORY (scanned on each call)."""
+    files: dict[str, str] = {}
     for folder, _, names in os.walk(DIRECTORY):
         for name in names:
             file_path = os.path.join(folder, name)
-            if not name.endswith((".html", ".htm")):
-                continue
-            if os.path.islink(file_path):
+            if not inside_directory(file_path):
                 continue
             rel_path = os.path.relpath(file_path, DIRECTORY)
             url = "/" + rel_path.replace(os.sep, "/")
-            pages[url] = file_path
+            files[url] = file_path
             if name == "index.html":
-                pages[url[: -len("index.html")]] = file_path
-    return pages
+                files[url.removesuffix("index.html")] = file_path
+    return files
+
+
+def read_file(path: str) -> tuple[bytes, float]:
+    """Read a regular file without following a symlink at the last step."""
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(path, flags), "rb") as f:
+        info = os.fstat(f.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise OSError("not a regular file")
+        return f.read(), info.st_mtime
+
+
+def hostname(host_header: str) -> str:
+    """Return the lower-case host name from a Host header, without the port."""
+    if host_header.startswith("["):
+        return host_header.partition("]")[0].lstrip("[").lower()
+    return host_header.rsplit(":", 1)[0].lower()
+
+
+def lan_address() -> str | None:
+    """Return this machine's address on the local network, if it has one."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("10.255.255.255", 1))  # sends no packets
+            return str(probe.getsockname()[0])
+    except OSError:
+        return None
 
 
 class PagesHandler(SimpleHTTPRequestHandler):
     """Static file handler that renders HTML the way Jekyll would."""
 
+    def request_url(self) -> str:
+        """Return the request path with dot segments and encoding resolved."""
+        path = "/" + unquote(urlsplit(self.path).path).lstrip("/")
+        url = "/" + normpath(path).lstrip("/")
+        return url + "/" if path.endswith("/") and url != "/" else url
+
     def send_head(self) -> BytesIO | BinaryIO | None:
-        url = unquote(urlsplit(self.path).path)
-        file_path = html_pages().get(url)
+        host = self.headers.get("Host", "")
+        if "*" not in ALLOWED_HOSTS and hostname(host) not in ALLOWED_HOSTS:
+            self.send_error(HTTPStatus.FORBIDDEN, "Host not allowed")
+            return None
+        file_path = site_files().get(self.request_url())
         if file_path is None:
-            # Not an HTML page: the standard handler serves it (or sends 404).
-            return super().send_head()
+            self.send_error(HTTPStatus.NOT_FOUND, "File not found")
+            return None
         try:
-            with open(file_path, "rb") as f:
-                mtime = os.fstat(f.fileno()).st_mtime
-                raw = f.read()
+            body, mtime = read_file(file_path)
         except OSError:
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return None
-        body = FRONT_MATTER.sub(b"", raw, count=1)
-        body = LIQUID_DEFAULT.sub(rb"\2", body)
+        content_type = self.guess_type(file_path)
+        if file_path.endswith(HTML_SUFFIXES):
+            body = FRONT_MATTER.sub(b"", body, count=1)
+            body = LIQUID_DEFAULT.sub(rb"\2", body)
+            content_type = "text/html; charset=utf-8"
         self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Last-Modified", self.date_time_string(int(mtime)))
         self.send_header("Cache-Control", "no-cache")
@@ -85,5 +139,8 @@ handler = partial(PagesHandler, directory=DIRECTORY)
 
 if __name__ == "__main__":
     with ThreadingHTTPServer((HOST, PORT), handler) as server:
-        print(f"Serving at http://localhost:{server.server_port}", flush=True)
+        port = server.server_port
+        print(f"Serving at http://localhost:{port}", flush=True)
+        if HOST in ("0.0.0.0", "::") and (address := lan_address()):
+            print(f"On your network: http://{address}:{port}", flush=True)
         server.serve_forever()

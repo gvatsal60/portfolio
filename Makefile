@@ -35,7 +35,7 @@ HOST ?= 127.0.0.1
 PORT ?= 0
 # Name and label are unique per checkout, so one checkout never stops
 # another's preview, and an unrelated container is never touched.
-DOCKER_ID := $(shell printf '%s' '$(CURDIR)' | cksum | cut -d' ' -f1)
+DOCKER_ID := $(shell printf '%s' '$(CURDIR)' | (sha1sum 2>/dev/null || shasum) | cut -c1-12)
 DOCKER_NAME := portfolio-preview-$(DOCKER_ID)
 DOCKER_LABEL := app.portfolio.preview=$(DOCKER_ID)
 DOCKER_IMAGE := python:3.12-alpine
@@ -43,19 +43,22 @@ DOCKER_IMAGE := python:3.12-alpine
 # server must listen on all interfaces so Docker can reach it.
 DOCKER_RUN := docker run --name $(DOCKER_NAME) --label $(DOCKER_LABEL) \
 	--rm -d -p 127.0.0.1::8080 -e HOST=0.0.0.0 -e PORT=8080 \
-	-e SRC_DIR=/app/src -v "$(CURDIR)/src:/app/src:ro" \
-	-v "$(CURDIR)/serve.py:/app/serve.py:ro" -w /app \
+	-e ALLOWED_HOSTS=localhost,127.0.0.1 -e SRC_DIR=/app/src \
+	-v "$(CURDIR)/src:/app/src:ro" -v "$(CURDIR)/serve.py:/app/serve.py:ro" \
+	-w /app \
 	$(DOCKER_IMAGE) python3 serve.py
 
-# Waits for the container's published port, then prints the URL. Fails (and
-# shows the container logs) when the preview did not start.
+# Waits until the server inside the container answers, then prints the URL.
+# Fails (and shows the container logs) when the preview did not start.
+DOCKER_PROBE = docker exec $(DOCKER_NAME) python3 -c \
+	"import urllib.request as u; u.urlopen('http://127.0.0.1:8080/')"
 DOCKER_WAIT = for i in 1 2 3 4 5 6 7 8 9 10; do \
-	addr=$$(docker port $(DOCKER_NAME) 8080/tcp 2>/dev/null | head -1); \
-	[ -z "$$addr" ] || { echo "Site: http://$$addr"; exit 0; }; \
+	$(DOCKER_PROBE) >/dev/null 2>&1 && \
+		{ echo "Site: http://$$(docker port $(DOCKER_NAME) 8080/tcp | head -1)"; exit 0; }; \
 	sleep 0.5; \
 done; docker logs $(DOCKER_NAME); echo "Preview failed to start"; exit 1
 
-# Default target to serve the site
+# Serve the site locally with "make all" (bare "make" shows this help list)
 all: serve ## Serve the site locally
 
 install: ## Install dependencies
