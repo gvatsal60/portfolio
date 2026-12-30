@@ -63,7 +63,6 @@ __pycache__/
 # Ruby
 .bundle
 config/
-Gemfile.lock
 vendor/bundle/
 
 # PHP

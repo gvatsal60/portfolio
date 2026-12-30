@@ -93,5 +93,5 @@ test: install ## Run tests
 
 clean: ## Clean up generated files
 	@echo "Cleaning up..."
-	@rm -rf _site .jekyll-cache .jekyll-metadata .sass-cache Gemfile.lock
+	@rm -rf _site .jekyll-cache .jekyll-metadata .sass-cache
 	@echo "Clean complete."
