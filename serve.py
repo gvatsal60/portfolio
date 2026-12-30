@@ -135,14 +135,18 @@ class PagesHandler(SimpleHTTPRequestHandler):
             body = FRONT_MATTER.sub(b"", body, count=1)
             body = LIQUID_DEFAULT.sub(rb"\2", body)
             content_type = "text/html; charset=utf-8"
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Last-Modified", self.date_time_string(int(mtime)))
-        self.send_header("Cache-Control", "no-cache")
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+        try:
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            modified = self.date_time_string(int(mtime))
+            self.send_header("Last-Modified", modified)
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+        except ConnectionError:
+            pass  # the browser cancelled the request; nothing to do
         return None
 
 

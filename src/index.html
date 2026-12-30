@@ -72,25 +72,38 @@
             <p class="title">Software Engineer</p>
           </div>
 
-          <button class="info_more-btn" data-sidebar-btn aria-expanded="false">
+          <button
+            class="info_more-btn"
+            data-sidebar-btn
+            aria-expanded="false"
+            aria-controls="sidebar-contacts"
+          >
             <span>Show Contacts</span>
 
-            <ion-icon name="chevron-down"></ion-icon>
+            <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
           </button>
         </div>
 
-        <div class="sidebar-info_more">
+        <div class="sidebar-info_more" id="sidebar-contacts">
           <div class="separator"></div>
 
           <ul class="social-list">
             <li class="social-item">
-              <a href="https://linkedin.com/in/gvatsal60" class="social-link">
-                <ion-icon name="logo-linkedin"></ion-icon>
+              <a
+                href="https://linkedin.com/in/gvatsal60"
+                class="social-link"
+                aria-label="LinkedIn"
+              >
+                <ion-icon name="logo-linkedin" aria-hidden="true"></ion-icon>
               </a>
             </li>
             <li class="social-item">
-              <a href="https://github.com/gvatsal60" class="social-link">
-                <ion-icon name="logo-github"></ion-icon>
+              <a
+                href="https://github.com/gvatsal60"
+                class="social-link"
+                aria-label="GitHub"
+              >
+                <ion-icon name="logo-github" aria-hidden="true"></ion-icon>
               </a>
             </li>
 
@@ -98,8 +111,9 @@
               <a
                 href="https://stackoverflow.com/users/25239141/vatsal-gupta"
                 class="social-link"
+                aria-label="Stack Overflow"
               >
-                <ion-icon name="logo-stackoverflow"></ion-icon>
+                <ion-icon name="logo-stackoverflow" aria-hidden="true"></ion-icon>
               </a>
             </li>
           </ul>
@@ -279,7 +293,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <button class="form-btn" type="submit" data-form-btn>
+                  <button class="form-btn" type="button">
                     <ion-icon name="cloud-download-outline"></ion-icon>
                     <span>Download Resume</span>
                   </button>

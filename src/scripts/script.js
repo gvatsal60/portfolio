@@ -9,7 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (sidebarBtn) {
     sidebarBtn.addEventListener("click", function () {
       if (sidebar) {
-        sidebar.classList.toggle("active");
+        const isOpen = sidebar.classList.toggle("active");
+        sidebarBtn.setAttribute("aria-expanded", String(isOpen));
       }
     });
   }
