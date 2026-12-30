@@ -88,11 +88,14 @@ def hostname(host_header: str) -> str:
 def lan_address() -> str | None:
     """Return this machine's address on the local network, if it has one."""
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
-            probe.connect(("10.255.255.255", 1))  # sends no packets
-            return str(probe.getsockname()[0])
+        found = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)
     except OSError:
         return None
+    for _, _, _, _, sockaddr in found:
+        address = str(sockaddr[0])
+        if not address.startswith("127."):
+            return address
+    return None
 
 
 class PagesHandler(SimpleHTTPRequestHandler):
