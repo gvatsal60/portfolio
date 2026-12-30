@@ -1,12 +1,14 @@
 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path opacity="0.15" d="M20 20C15 6 3 6 3 20C3 34 15 34 20 20C25 6 37 6 37 20C37 34 25 34 20 20Z" fill="url(#paint0_linear)"/>
-<path d="M20 20C15 6 3 6 3 20C3 34 15 34 20 20C25 6 37 6 37 20C37 34 25 34 20 20Z" stroke="url(#paint1_linear)" stroke-width="2" stroke-linejoin="round"/>
+<circle opacity="0.15" cx="20" cy="20" r="14" fill="url(#paint0_linear)"/>
+<path d="M7.31 14.08A14 14 0 0 1 30.72 11.00M32.69 25.92A14 14 0 0 1 9.28 29.00" stroke="url(#paint1_linear)" stroke-width="2" stroke-linecap="round"/>
+<path d="M33.68 14.52L33.10 8.23L27.58 12.86ZM6.32 25.48L6.90 31.77L12.42 27.14Z" fill="url(#paint1_linear)" stroke="url(#paint1_linear)" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="20" cy="20" r="4" stroke="url(#paint1_linear)" stroke-width="2"/>
 <defs>
-<linearGradient id="paint0_linear" x1="3" y1="8" x2="37" y2="32" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint0_linear" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
 <stop offset="0.259336" stop-color="#FFDB6E"/>
 <stop offset="1" stop-color="#FFBC5E"/>
 </linearGradient>
-<linearGradient id="paint1_linear" x1="3" y1="8" x2="37" y2="32" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint1_linear" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
 <stop offset="0.259336" stop-color="#FFDB6E"/>
 <stop offset="1" stop-color="#FFBC5E"/>
 </linearGradient>
