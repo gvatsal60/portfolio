@@ -1,0 +1,3 @@
+[codespell]
+# "rouge" is a Ruby gem (syntax highlighter) pulled in by github-pages
+ignore-words-list = rouge
