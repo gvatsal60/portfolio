@@ -10,6 +10,7 @@
 # Only files that were found by scanning ``src/`` are served. A request path is
 # normalised and used as a lookup key, never to build a file path.
 
+import ipaddress
 import os
 import re
 import socket
@@ -92,10 +93,18 @@ def lan_address() -> str | None:
     except OSError:
         return None
     for _, _, _, _, sockaddr in found:
-        address = str(sockaddr[0])
-        if not address.startswith("127."):
-            return address
+        candidate = str(sockaddr[0])
+        if not candidate.startswith("127."):
+            return candidate
     return None
+
+
+def binds_all_interfaces(host: str) -> bool:
+    """Return True when ``host`` is the wildcard address (IPv4 or IPv6)."""
+    try:
+        return ipaddress.ip_address(host).is_unspecified
+    except ValueError:
+        return False
 
 
 class PagesHandler(SimpleHTTPRequestHandler):
@@ -140,10 +149,16 @@ class PagesHandler(SimpleHTTPRequestHandler):
 # Serve files from src/, wherever the script is run from
 handler = partial(PagesHandler, directory=DIRECTORY)
 
-if __name__ == "__main__":
+
+def main() -> None:
+    """Start the preview server and print where to open it."""
     with ThreadingHTTPServer((HOST, PORT), handler) as server:
         port = server.server_port
         print(f"Serving at http://localhost:{port}", flush=True)
-        if HOST in ("0.0.0.0", "::") and (address := lan_address()):
+        if binds_all_interfaces(HOST) and (address := lan_address()):
             print(f"On your network: http://{address}:{port}", flush=True)
         server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
