@@ -33,8 +33,11 @@ JEKYLL_SERVE := bundle exec jekyll serve --incremental --source $(SRC_PATH) --de
 # Loopback only by default; use HOST=0.0.0.0 to open it to your network.
 HOST ?= 127.0.0.1
 PORT ?= 0
-DOCKER_NAME := portfolio-preview
-DOCKER_LABEL := app.portfolio.preview=true
+# Name and label are unique per checkout, so one checkout never stops
+# another's preview, and an unrelated container is never touched.
+DOCKER_ID := $(shell printf '%s' '$(CURDIR)' | cksum | cut -d' ' -f1)
+DOCKER_NAME := portfolio-preview-$(DOCKER_ID)
+DOCKER_LABEL := app.portfolio.preview=$(DOCKER_ID)
 DOCKER_IMAGE := python:3.12-alpine
 # The host port is published on 127.0.0.1 only; inside the container the
 # server must listen on all interfaces so Docker can reach it.
