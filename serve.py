@@ -1,13 +1,11 @@
-"""
-Local preview server for the site (used by ``make serve``).
+"""Local preview server for the site (used by ``make serve``)."""
 
-GitHub Pages builds ``src/`` with Jekyll, which removes the YAML front matter
-(the ``---`` block) from the top of HTML files and renders Liquid tags such as
-``{{ site.resume_url | default: '#' }}``. This server does both, so the local
-preview renders like the live site instead of falling into quirks mode or
-showing raw ``{{ ... }}`` text. Only the ``default:`` fallback is applied; the
-real URLs are injected by the GitHub Actions workflow and never used locally.
-"""
+# GitHub Pages builds ``src/`` with Jekyll, which removes the YAML front matter
+# (the ``---`` block) from the top of HTML files and renders Liquid tags such
+# as ``{{ site.resume_url | default: '#' }}``. This server does both, so the
+# local preview renders like the live site instead of falling into quirks mode
+# or showing raw ``{{ ... }}`` text. Only the ``default:`` fallback is applied;
+# the real URLs are injected by the GitHub Actions workflow, never used locally.
 
 import os
 import re
@@ -34,12 +32,9 @@ LIQUID_DEFAULT = re.compile(LIQUID_DEFAULT_RE)
 
 
 def html_pages() -> dict[str, str]:
-    """
-    Map URL paths to the HTML files under DIRECTORY.
-
-    The request path is only used as a lookup key in this map, never to build
-    a file path, so a request cannot reach files outside DIRECTORY.
-    """
+    """Map URL paths to the HTML files under DIRECTORY."""
+    # The request path is only used as a lookup key in this map, never to
+    # build a file path, so a request cannot reach files outside DIRECTORY.
     pages: dict[str, str] = {}
     for folder, _, names in os.walk(DIRECTORY):
         for name in names:
