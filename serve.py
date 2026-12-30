@@ -1,4 +1,5 @@
-"""Local preview server for the site (used by ``make serve``).
+"""
+Local preview server for the site (used by ``make serve``).
 
 GitHub Pages builds ``src/`` with Jekyll, which removes the YAML front matter
 (the ``---`` block) from the top of HTML files and renders Liquid tags such as
@@ -33,7 +34,8 @@ LIQUID_DEFAULT = re.compile(LIQUID_DEFAULT_RE)
 
 
 def html_pages() -> dict[str, str]:
-    """Map URL paths to the HTML files under DIRECTORY.
+    """
+    Map URL paths to the HTML files under DIRECTORY.
 
     The request path is only used as a lookup key in this map, never to build
     a file path, so a request cannot reach files outside DIRECTORY.
