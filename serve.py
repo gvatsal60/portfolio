@@ -110,6 +110,15 @@ def binds_all_interfaces(host: str) -> bool:
 class PagesHandler(SimpleHTTPRequestHandler):
     """Static file handler that renders HTML the way Jekyll would."""
 
+    def handle_one_request(self) -> None:
+        """Handle a request, ignoring clients that disconnect mid-response."""
+        try:
+            super().handle_one_request()
+        except ConnectionError:
+            # The browser cancelled the request (closed the tab, navigated
+            # away). Nothing is left to send, so drop the connection quietly.
+            self.close_connection = True
+
     def request_url(self) -> str:
         """Return the request path with dot segments and encoding resolved."""
         path = "/" + unquote(urlsplit(self.path).path).lstrip("/")
@@ -138,7 +147,8 @@ class PagesHandler(SimpleHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Last-Modified", self.date_time_string(int(mtime)))
+        modified = self.date_time_string(int(mtime))
+        self.send_header("Last-Modified", modified)
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         if self.command != "HEAD":

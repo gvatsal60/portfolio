@@ -337,7 +337,12 @@ main {
 }
 
 .info_more-btn span {
-  display: none;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 .sidebar-info_more {
@@ -719,8 +724,14 @@ textarea.form-input::-webkit-resizer {
   }
 
   .info_more-btn span {
+    clip-path: none;
     display: block;
     font-size: var(--fs-8);
+    height: auto;
+    overflow: visible;
+    position: static;
+    white-space: normal;
+    width: auto;
   }
 
   .info_more-btn ion-icon {
