@@ -40,6 +40,11 @@ STUB = textwrap.dedent(
 )
 
 
+# Make reads HOST and PORT from the environment (HOST ?= ...), so the
+# caller's values are removed before running it.
+SETTINGS = ("HOST", "PORT", "SRC_DIR", "ALLOWED_HOSTS", "MAKEFLAGS")
+
+
 def make(
     *args: str, cwd: str = REPO, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
@@ -47,7 +52,10 @@ def make(
     return subprocess.run(
         ["make", "--no-print-directory", *args],
         cwd=cwd,
-        env={**os.environ, **(env or {})},
+        env={
+            **{k: v for k, v in os.environ.items() if k not in SETTINGS},
+            **(env or {}),
+        },
         capture_output=True,
         text=True,
         timeout=60,

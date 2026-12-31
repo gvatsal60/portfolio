@@ -1,7 +1,7 @@
 // Accessibility: axe-core audits of every page state, plus keyboard access.
 const AxeBuilder = require('@axe-core/playwright').default;
 const {test, expect} = require('./support/fixtures');
-const {PAGES, openSite, showPage, hasSidebarButton, fillContact, tab} =
+const {PAGES, openSite, showPage, hasSidebarButton, fillContact} =
     require('./support/helpers');
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
@@ -128,18 +128,43 @@ test.describe('keyboard', () => {
         expect([...reached].some((r) => r.includes('Send Message'))).toBe(true);
       });
 
-  test('every button and link can receive focus', async ({page}) => {
-    await openSite(page);
-    for (const name of PAGES) {
-      await showPage(page, name);
-      const controls = page.locator(
-          `article[data-page="${name}"] :is(a[href], button)`);
-      for (const el of await controls.all()) {
-        await el.focus();
-        await expect(el).toBeFocused();
-      }
-    }
-    await tab(page, 'about').focus();
-    await expect(tab(page, 'about')).toBeFocused();
-  });
+  // Programmatic focus() would also succeed for tabindex="-1" controls, so
+  // this walks the page with the Tab key instead.
+  for (const name of PAGES) {
+    test(`Tab reaches every visible link and button on the ${name} page`,
+        async ({page}) => {
+          await openSite(page);
+          await showPage(page, name);
+          // Number the controls a visitor can see and use.
+          const expected = await page.evaluate((pageName) => {
+            const scope = [
+              ...document.querySelectorAll('.navbar, .sidebar'),
+              document.querySelector(`article[data-page="${pageName}"]`),
+            ];
+            const controls = scope.flatMap((el) =>
+              [...el.querySelectorAll('a[href], button')])
+                .filter((el) => el.checkVisibility({visibilityProperty: true}) &&
+                    !el.disabled);
+            controls.forEach((el, i) => {
+              el.dataset.kb = String(i);
+            });
+            return controls.map((el) =>
+              el.getAttribute('aria-label') ||
+                  el.textContent.trim().replace(/\s+/g, ' '));
+          }, name);
+          expect(expected.length).toBeGreaterThan(3);
+          await page.locator('body').focus();
+          const reached = new Set();
+          for (let i = 0; i < expected.length + 10; i++) {
+            await page.keyboard.press('Tab');
+            const kb = await page.evaluate(
+                () => document.activeElement.dataset.kb);
+            if (kb !== undefined) {
+              reached.add(Number(kb));
+            }
+          }
+          const missed = expected.filter((_, i) => !reached.has(i));
+          expect(missed, 'controls Tab never reaches').toEqual([]);
+        });
+  }
 });

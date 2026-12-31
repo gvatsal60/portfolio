@@ -57,8 +57,10 @@ something is missing or `package.json`/`package-lock.json` changed. To use a Chr
 you already have, set `PW_CHROMIUM_PATH=/path/to/chrome`. CI runs the same `make test`,
 and also `make docker-test`, on every pull request.
 
-The Playwright specs start [`serve.py`](serve.py) on a free port and run every test
-twice: once with a desktop layout and once on a Pixel 7 phone. Third-party hosts
+The Playwright specs start [`serve.py`](serve.py) on a free port and run each test
+twice: once with a desktop layout and once on a Pixel 7 phone. The one exception is
+the open-sidebar audit, which is skipped on desktop because that layout has no
+sidebar toggle. Third-party hosts
 (Google Fonts, the ionicons CDN) are blocked, so the tests never need the network.
 Contact form submissions are intercepted and never sent. Any page error or
 `console.error` fails a test.
@@ -73,7 +75,7 @@ Contact form submissions are intercepted and never sent. Any page error or
 | `sidebar` | "Show Contacts" at seven widths: name, `aria-expanded`, `aria-controls`, mouse and keyboard (#168); social link names (#167) |
 | `accessibility` | axe-core (WCAG 2 A/AA and best practices) on every page state, card text contrast that axe cannot measure, keyboard reachability |
 | `responsive` | No sideways overflow and everything on screen from 320px phones to 1920px desktops, plus landscape |
-| `resilience` | No JavaScript, no icon library, no web fonts, reduced motion |
+| `resilience` | No JavaScript, no icon library, no web fonts, reduced motion (known bug #172) |
 | `dev-server` | `make serve` starts on a free port, renders like GitHub Pages and rejects other host names; runs the Python tests |
 
 The Python tests are [`tests/serve_test.py`](tests/serve_test.py) (rendering, path

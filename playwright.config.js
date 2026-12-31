@@ -49,7 +49,14 @@ module.exports = defineConfig({
   ],
   webServer: {
     command: 'python3 serve.py',
-    env: {HOST: '127.0.0.1', PORT: String(PORT)},
+    // Set every serve.py setting, so values exported in the developer's shell
+    // (Playwright passes its environment on) cannot change what is served.
+    env: {
+      HOST: '127.0.0.1',
+      PORT: String(PORT),
+      SRC_DIR: require('node:path').join(__dirname, 'src'),
+      ALLOWED_HOSTS: '127.0.0.1,localhost,::1',
+    },
     url: `http://127.0.0.1:${PORT}/`,
     // serve.py logs every request to stderr; keep the test output readable.
     stderr: 'ignore',

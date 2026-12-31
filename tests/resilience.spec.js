@@ -1,5 +1,5 @@
 // The page should degrade gracefully when parts of it are unavailable.
-const {test, expect} = require('./support/fixtures');
+const {test, expect, knownBug} = require('./support/fixtures');
 const {openSite, showPage, showContacts, fillContact} =
     require('./support/helpers');
 
@@ -70,5 +70,27 @@ test.describe('reduced motion', () => {
     await openSite(page);
     await showPage(page, 'resume');
     await showPage(page, 'about');
+  });
+
+  test('the page fade and the transitions are switched off', async ({page}) => {
+    knownBug(172);
+    await openSite(page);
+    await showPage(page, 'resume');
+    const motion = await page.evaluate(() => {
+      const seconds = (value) => Math.max(...value.split(',').map(
+          (part) => parseFloat(part) * (part.trim().endsWith('ms') ? 0.001 : 1)));
+      const article = getComputedStyle(
+          document.querySelector('article.active'));
+      const animated = [...document.querySelectorAll('body *')]
+          .filter((el) => seconds(getComputedStyle(el).transitionDuration) > 0.01)
+          .map((el) => el.className || el.tagName);
+      return {
+        fade: article.animationName === 'none' ? 0 :
+            seconds(article.animationDuration),
+        transitions: [...new Set(animated)],
+      };
+    });
+    expect(motion.fade, 'page fade-in duration (s)').toBeLessThanOrEqual(0.01);
+    expect(motion.transitions, 'elements with transitions').toEqual([]);
   });
 });

@@ -16,8 +16,15 @@ test.describe('local preview server (make serve)', () => {
   test.beforeAll(async () => {
     // Start it exactly as documented. PORT=0 lets serve.py pick a free port,
     // which it prints, so parallel runs never collide.
+    // serve.py's settings are removed from the inherited environment, so
+    // values exported in the developer's shell do not change the test.
+    const env = {...process.env};
+    for (const name of ['HOST', 'PORT', 'SRC_DIR', 'ALLOWED_HOSTS']) {
+      delete env[name];
+    }
     server = spawn('make', ['-s', 'serve', 'HOST=127.0.0.1', 'PORT=0'], {
       cwd: REPO,
+      env,
       detached: true, // own process group, so make and python stop together
     });
     let output = '';

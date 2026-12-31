@@ -31,6 +31,16 @@ _COUNTER = itertools.count()
 # The HOST value that opens `make serve` to the network. Only serve.py's
 # settings are tested with it; every test server here listens on 127.0.0.1.
 ALL_INTERFACES = "0.0.0.0"  # nosec B104
+# serve.py's settings. The tests clear them, so an exported HOST or PORT in
+# the developer's shell cannot change what the defaults are tested against.
+SETTINGS = ("HOST", "PORT", "SRC_DIR", "ALLOWED_HOSTS")
+
+
+def clean_env(**overrides: str) -> dict[str, str]:
+    """The current environment without serve.py's settings, plus overrides."""
+    env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
+    return {**env, **overrides}
+
 
 PAGE = (
     b"---\n"
@@ -55,7 +65,7 @@ def load_serve(**env: str) -> ModuleType:
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load {SERVE_PY}")
     module = importlib.util.module_from_spec(spec)
-    with mock.patch.dict(os.environ, env):
+    with mock.patch.dict(os.environ, clean_env(**env), clear=True):
         spec.loader.exec_module(module)
     return module
 
@@ -592,7 +602,7 @@ class MainTest(unittest.TestCase):
         self.assertNotIn("On your network", out)
 
     def test_starts_as_a_script(self) -> None:
-        env = {**os.environ, "PORT": "0", "HOST": "127.0.0.1"}
+        env = clean_env(PORT="0", HOST="127.0.0.1")
         proc = subprocess.Popen(
             [sys.executable, SERVE_PY],
             env=env,
