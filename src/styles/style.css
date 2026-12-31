@@ -1040,3 +1040,24 @@ textarea.form-input::-webkit-resizer {
     justify-content: center;
   }
 }
+
+/* -----------------------------------*\
+  #REDUCED MOTION
+\*----------------------------------- */
+
+/**
+ * Visitors who ask their system for less motion get no page fade and no
+ * transitions. A near-zero duration (instead of none) still fires the
+ * animation and transition end events.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

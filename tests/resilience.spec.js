@@ -1,5 +1,5 @@
 // The page should degrade gracefully when parts of it are unavailable.
-const {test, expect, knownBug} = require('./support/fixtures');
+const {test, expect} = require('./support/fixtures');
 const {openSite, showPage, showContacts, fillContact} =
     require('./support/helpers');
 
@@ -72,8 +72,8 @@ test.describe('reduced motion', () => {
     await showPage(page, 'about');
   });
 
+  // Regression test for #172.
   test('the page fade and the transitions are switched off', async ({page}) => {
-    knownBug(172);
     await openSite(page);
     await showPage(page, 'resume');
     const motion = await page.evaluate(() => {

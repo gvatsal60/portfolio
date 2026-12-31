@@ -75,7 +75,7 @@ Contact form submissions are intercepted and never sent. Any page error or
 | `sidebar` | "Show Contacts" at seven widths: name, `aria-expanded`, `aria-controls`, mouse and keyboard (#168); social link names (#167) |
 | `accessibility` | axe-core (WCAG 2 A/AA and best practices) on every page state, card text contrast that axe cannot measure, keyboard reachability |
 | `responsive` | No sideways overflow and everything on screen from 320px phones to 1920px desktops, plus landscape |
-| `resilience` | No JavaScript, no icon library, no web fonts, reduced motion (known bug #172) |
+| `resilience` | No JavaScript, no icon library, no web fonts, reduced motion switches off the fade and transitions (#172) |
 | `dev-server` | `make serve` starts on a free port, renders like GitHub Pages and rejects other host names; runs the Python tests |
 
 The Python tests are [`tests/serve_test.py`](tests/serve_test.py) (rendering, path
