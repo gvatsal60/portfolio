@@ -1,0 +1,9 @@
+# Talisman false positives in this repo (none of these are secrets):
+# - "keyboard" in test names
+# - GitHub Actions pinned to commit SHAs
+# - integrity hashes in package-lock.json
+allowed_patterns:
+  - "keyboard"
+  - "[\\w.-]+/[\\w.-]+@[0-9a-f]{40}"
+  - "sha512-[A-Za-z0-9+/=]+"
+version: "1.0"

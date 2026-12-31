@@ -1,3 +1,4 @@
 [codespell]
-# "rouge" is a Ruby gem (syntax highlighter) pulled in by github-pages
-ignore-words-list = rouge
+# "rouge" is a Ruby gem (syntax highlighter) pulled in by github-pages;
+# "afterAll" is the Playwright test hook.
+ignore-words-list = rouge,afterall

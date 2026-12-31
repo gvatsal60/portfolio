@@ -5,7 +5,7 @@ help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
 
-.PHONY: all help serve docker-serve docker-clean jekyll-serve test clean
+.PHONY: all help serve docker-serve docker-clean jekyll-serve test test-setup test-python docker-test clean
 
 # Makefile for Jekyll site
 # This Makefile is used to build and serve a Jekyll site.
@@ -14,7 +14,6 @@ help: ## Show this help message
 # and provides targets for building, serving, and cleaning the site.
 # The default target is to build the site and serve it with live-reload.
 # The clean target removes the generated site files and caches.
-# The test target is a placeholder for running tests, but is not implemented.
 # The Makefile uses the Jekyll build command to generate the site,
 # and the bundle command to manage dependencies.
 
@@ -86,10 +85,17 @@ docker-clean: ## Remove the preview container (only ones this Makefile started)
 	@ids=$$(docker ps -aq --filter label=$(DOCKER_LABEL)) && \
 		{ [ -z "$$ids" ] || docker rm -f $$ids >/dev/null; }
 
-test: install ## Run tests
-	@echo "Running tests..."
-	@echo "No tests implemented yet."
-	@echo "Tests complete."
+test-setup: ## Install the test tools when missing (npm packages, Chromium)
+	@sh tests/support/setup.sh
+
+test: test-setup ## Run all tests (Playwright, includes the Python tests)
+	@npx playwright test
+
+test-python: ## Run only the Python tests (serve.py and the Makefile)
+	@python3 -m unittest discover -s tests -p '*_test.py' -v
+
+docker-test: ## Run all tests in Docker (report copied to tests/report)
+	@sh tests/support/docker-test.sh
 
 clean: ## Clean up generated files
 	@echo "Cleaning up..."

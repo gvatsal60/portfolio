@@ -120,3 +120,8 @@ lib/
 dist/
 bower_components/
 *.min.js
+
+# End-to-end tests
+tests/results/
+tests/report/
+.test-setup.lock

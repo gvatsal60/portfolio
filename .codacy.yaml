@@ -1,0 +1,6 @@
+# Codacy checks the site's browser JavaScript against ES5-only rules. The tests
+# and the Playwright config run in Node.js and use modern syntax, so they are
+# linted by the pre-commit hooks (ESLint, JSHint, ruff, flake8, mypy) instead.
+exclude_paths:
+  - "tests/**"
+  - "playwright.config.js"

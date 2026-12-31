@@ -42,6 +42,50 @@ front matter and fills in the `default:` value of Liquid tags such as
 `{{ site.resume_url | default: '#' }}`. The real resume and contact URLs are only
 injected during the GitHub Actions build, so locally those links point to `#`.
 
+## Tests
+
+```sh
+make test              # installs the test tools on first run, then runs everything
+make test-python       # only the Python tests (serve.py and the Makefile)
+make docker-test       # everything inside Docker (no Node.js or browser needed)
+npm run test:report    # opens the HTML report of the last run
+```
+
+`make test` runs `make test-setup` first. That installs the npm packages and Chromium
+(plus Chromium's system libraries on Debian/Ubuntu, which may ask for sudo) only when
+something is missing or `package.json`/`package-lock.json` changed. To use a Chromium
+you already have, set `PW_CHROMIUM_PATH=/path/to/chrome`. CI runs the same `make test`,
+and also `make docker-test`, on every pull request.
+
+The Playwright specs start [`serve.py`](serve.py) on a free port and run every test
+twice: once with a desktop layout and once on a Pixel 7 phone. Third-party hosts
+(Google Fonts, the ionicons CDN) are blocked, so the tests never need the network.
+Contact form submissions are intercepted and never sent. Any page error or
+`console.error` fails a test.
+
+| Spec | What it checks |
+| --- | --- |
+| `load` | Title and meta tags, standards mode, no Liquid tags left, every asset and image loads, favicons, ICO cache busting, subresource integrity, no console errors |
+| `navigation` | About is the start page, each tab shows only its page, any click order, scroll to top, keyboard, tabs stay on screen |
+| `about` | Profile, introduction, the four service cards in order with their icons, DevOps card, icon sizes |
+| `resume` | Download Resume link opens safely in a new tab and is never disabled by the contact form (#166) |
+| `contact` | Labels, ids and attributes of every field, the Send button for every incomplete or invalid case, the posted data, success, HTTP errors, network failure, sending again |
+| `sidebar` | "Show Contacts" at seven widths: name, `aria-expanded`, `aria-controls`, mouse and keyboard (#168); social link names (#167) |
+| `accessibility` | axe-core (WCAG 2 A/AA and best practices) on every page state, card text contrast that axe cannot measure, keyboard reachability |
+| `responsive` | No sideways overflow and everything on screen from 320px phones to 1920px desktops, plus landscape |
+| `resilience` | No JavaScript, no icon library, no web fonts, reduced motion |
+| `dev-server` | `make serve` starts on a free port, renders like GitHub Pages and rejects other host names; runs the Python tests |
+
+The Python tests are [`tests/serve_test.py`](tests/serve_test.py) (rendering, path
+safety including symlinks and encoded `..`, the Host check, cancelled requests (#169),
+start-up output) and [`tests/makefile_test.py`](tests/makefile_test.py) (`make help`,
+`serve`, `clean`, and the Docker targets against a stub `docker` command).
+
+Tests for known bugs can be marked with `knownBug(<issue>)` from
+`tests/support/fixtures.js`. They are expected to fail and link to their GitHub issue.
+When the bug is fixed, Playwright reports the test as unexpectedly passing, so the
+marker can be removed.
+
 ## Contributing
 
 Contributions are welcome! Please read our

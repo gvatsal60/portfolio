@@ -104,6 +104,9 @@ repos:
     rev: "v2.0.0"
     hooks:
       - id: fixmyjs
+        # repo-specific override: fixmyjs (2015) cannot parse arrow functions or
+        # template literals, which the Playwright tests and config use.
+        exclude: ^(tests/|playwright\.config\.js$)
   # Runs Stylelint to check CSS files for errors and stylistic issues.
   - repo: https://github.com/thibaudcolas/pre-commit-stylelint
     rev: "v18.3.0"

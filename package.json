@@ -1,0 +1,13 @@
+{
+  "description": "End-to-end tests for the portfolio site",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  },
+  "name": "portfolio",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report tests/report"
+  }
+}
