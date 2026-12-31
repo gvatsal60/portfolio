@@ -59,7 +59,8 @@ def variable(name: str, cwd: str = REPO) -> str:
     """The value make gives a variable in the Makefile at ``cwd``."""
     out = make("-pn", "help", cwd=cwd).stdout
     match = re.search(rf"^{name} :?= (.*)$", out, re.MULTILINE)
-    assert match, f"{name} not found"
+    if match is None:
+        raise LookupError(f"{name} not found in the Makefile")
     return match.group(1)
 
 
@@ -112,7 +113,9 @@ class CleanTest(unittest.TestCase):
                 shutil.copy(os.path.join(REPO, name), tmp)
             for folder in ("_site", ".jekyll-cache", ".sass-cache"):
                 os.makedirs(os.path.join(tmp, folder, "x"))
-            open(os.path.join(tmp, ".jekyll-metadata"), "w").close()
+            open(
+                os.path.join(tmp, ".jekyll-metadata"), "w", encoding="utf-8"
+            ).close()
             result = make("clean", cwd=tmp)
             self.assertEqual(result.returncode, 0, result.stderr)
             left = sorted(os.listdir(tmp))
@@ -127,9 +130,9 @@ class DockerTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = tmp.name
         stub = os.path.join(self.dir, "docker")
-        with open(stub, "w") as f:
+        with open(stub, "w", encoding="utf-8") as f:
             f.write(STUB)
-        os.chmod(stub, 0o755)
+        os.chmod(stub, 0o700)  # only the test user may run it
         self.env = {
             "PATH": self.dir + os.pathsep + os.environ["PATH"],
             "STUB_DIR": self.dir,
@@ -144,7 +147,7 @@ class DockerTest(unittest.TestCase):
         path = os.path.join(self.dir, "log")
         if not os.path.exists(path):
             return []
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return f.read().splitlines()
 
     def docker_run(self) -> str:
@@ -218,7 +221,7 @@ class DockerTest(unittest.TestCase):
 
     def test_serve_replaces_the_previous_preview(self) -> None:
         self.run_make("docker-serve")
-        open(os.path.join(self.dir, "log"), "w").close()
+        open(os.path.join(self.dir, "log"), "w", encoding="utf-8").close()
         self.run_make("docker-serve")
         self.assertIn("docker rm -f abc123", self.calls())
 
@@ -233,12 +236,10 @@ class CheckoutIdTest(unittest.TestCase):
         ):
             for folder in (a, b):
                 shutil.copy(os.path.join(REPO, "Makefile"), folder)
-            self.assertEqual(
-                variable("DOCKER_ID", a), variable("DOCKER_ID", a)
-            )
-            self.assertNotEqual(
-                variable("DOCKER_ID", a), variable("DOCKER_ID", b)
-            )
+            # Two separate make runs in the same folder give the same id.
+            first, again = variable("DOCKER_ID", a), variable("DOCKER_ID", a)
+            self.assertEqual(first, again)
+            self.assertNotEqual(first, variable("DOCKER_ID", b))
 
 
 if __name__ == "__main__":

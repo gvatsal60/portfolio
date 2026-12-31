@@ -4,23 +4,29 @@
 # package.json.
 FROM mcr.microsoft.com/playwright:v1.66.1-noble
 
-# make and python3 are used by the dev-server and Makefile tests.
+# make and python3 are used by the dev-server and Makefile tests. The versions
+# come from the pinned base image's Ubuntu release, so they are not pinned here
+# (pinned apt versions stop installing once Ubuntu publishes an update).
+# hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends make python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-RUN chown pwuser:pwuser /app
-USER pwuser
 
-COPY --chown=pwuser:pwuser package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# Everything is copied as root and stays read-only for the test user, who can
+# only write the test results and the report.
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
 
 # Only what the tests need. Nothing else from the checkout (for example local
 # credential files) is copied into the image, where test code could read it.
-COPY --chown=pwuser:pwuser Makefile Gemfile Gemfile.lock serve.py playwright.config.js ./
-COPY --chown=pwuser:pwuser src ./src
-COPY --chown=pwuser:pwuser tests ./tests
+COPY Makefile Gemfile Gemfile.lock serve.py playwright.config.js ./
+COPY src ./src
+COPY tests ./tests
+RUN mkdir -p tests/results tests/report \
+    && chown pwuser:pwuser tests/results tests/report
 
-ENV CI=1
-CMD ["npx", "playwright", "test"]
+USER pwuser
+ENV CI=1 PYTHONDONTWRITEBYTECODE=1
+CMD ["node_modules/.bin/playwright", "test"]

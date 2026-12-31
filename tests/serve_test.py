@@ -49,7 +49,8 @@ def load_serve(**env: str) -> ModuleType:
     """
     name = f"serve_under_test_{next(_COUNTER)}"
     spec = importlib.util.spec_from_file_location(name, SERVE_PY)
-    assert spec and spec.loader
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {SERVE_PY}")
     module = importlib.util.module_from_spec(spec)
     with mock.patch.dict(os.environ, env):
         spec.loader.exec_module(module)
@@ -596,7 +597,8 @@ class MainTest(unittest.TestCase):
             stderr=subprocess.DEVNULL,
             text=True,
         )
-        assert proc.stdout
+        if proc.stdout is None:
+            self.fail("no stdout pipe")
         self.addCleanup(proc.stdout.close)
         self.addCleanup(proc.wait)
         self.addCleanup(proc.kill)

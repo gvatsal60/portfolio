@@ -2,7 +2,7 @@
 // The site is served by serve.py (the same server as `make serve`), which
 // renders src/ the way the GitHub Pages (Jekyll) build does.
 const {defineConfig, devices} = require('@playwright/test');
-const {execFileSync} = require('child_process');
+const {execFileSync} = require('node:child_process');
 
 // Each run gets its own free port, unless TEST_PORT is set. The port is stored
 // in the environment so the worker processes (which reload this file) agree.

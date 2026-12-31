@@ -51,10 +51,11 @@ trap 'exit 1' INT TERM
 
 # Another run may have finished the install while this one waited.
 if needs_setup; then
-    npm ci
+    # Lifecycle scripts are not needed by these packages, so never run them.
+    npm ci --ignore-scripts
     # With PW_CHROMIUM_PATH the browser is provided, so none is downloaded.
     if [ -z "${PW_CHROMIUM_PATH:-}" ]; then
-        npx playwright install --with-deps chromium
+        node_modules/.bin/playwright install --with-deps chromium
     fi
     touch "$STAMP"
 fi

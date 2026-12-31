@@ -2,8 +2,8 @@
 // It should serve a page that renders like the deployed one. This spec also
 // runs the Python unit tests, so `make test` and CI include them.
 const {test, expect} = require('./support/fixtures');
-const {spawn, spawnSync} = require('child_process');
-const path = require('path');
+const {spawn, spawnSync} = require('node:child_process');
+const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 let server;

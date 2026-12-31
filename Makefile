@@ -89,7 +89,7 @@ test-setup: ## Install the test tools when missing (npm packages, Chromium)
 	@sh tests/support/setup.sh
 
 test: test-setup ## Run all tests (Playwright, includes the Python tests)
-	@npx playwright test
+	@node_modules/.bin/playwright test
 
 test-python: ## Run only the Python tests (serve.py and the Makefile)
 	@python3 -m unittest discover -s tests -p '*_test.py' -v
