@@ -28,6 +28,9 @@ from unittest import mock
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVE_PY = os.path.join(REPO, "serve.py")
 _COUNTER = itertools.count()
+# The HOST value that opens `make serve` to the network. Only serve.py's
+# settings are tested with it; every test server here listens on 127.0.0.1.
+ALL_INTERFACES = "0.0.0.0"  # nosec B104
 
 PAGE = (
     b"---\n"
@@ -403,7 +406,7 @@ class HostCheckTest(SiteCase):
 class AnyHostTest(SiteCase):
     """HOST=0.0.0.0 (for phones on the same Wi-Fi) accepts any Host."""
 
-    env: ClassVar[dict[str, str]] = {"HOST": "0.0.0.0"}
+    env: ClassVar[dict[str, str]] = {"HOST": ALL_INTERFACES}
 
     def test_any_host_is_allowed(self) -> None:
         self.assertEqual(self.serve.ALLOWED_HOSTS, {"*"})
@@ -502,7 +505,7 @@ class HelperTest(unittest.TestCase):
 
     def test_binds_all_interfaces(self) -> None:
         for host, expected in (
-            ("0.0.0.0", True),
+            (ALL_INTERFACES, True),
             ("::", True),
             ("127.0.0.1", False),
             ("192.168.1.2", False),
@@ -581,11 +584,11 @@ class MainTest(unittest.TestCase):
         self.assertEqual(out, "Serving at http://localhost:4321\n")
 
     def test_prints_the_network_url_when_open_to_the_network(self) -> None:
-        out = self.run_main("0.0.0.0", "192.168.1.5")
+        out = self.run_main(ALL_INTERFACES, "192.168.1.5")
         self.assertIn("On your network: http://192.168.1.5:4321", out)
 
     def test_no_network_url_without_a_lan_address(self) -> None:
-        out = self.run_main("0.0.0.0", None)
+        out = self.run_main(ALL_INTERFACES, None)
         self.assertNotIn("On your network", out)
 
     def test_starts_as_a_script(self) -> None:
