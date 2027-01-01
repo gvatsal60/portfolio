@@ -77,20 +77,57 @@ test.describe('reduced motion', () => {
     await openSite(page);
     await showPage(page, 'resume');
     const motion = await page.evaluate(() => {
+      // The longest time in a list such as "0.5s, 250ms", in seconds.
       const seconds = (value) => Math.max(...value.split(',').map(
           (part) => parseFloat(part) * (part.trim().endsWith('ms') ? 0.001 : 1)));
-      const article = getComputedStyle(
-          document.querySelector('article.active'));
-      const animated = [...document.querySelectorAll('body *')]
-          .filter((el) => seconds(getComputedStyle(el).transitionDuration) > 0.01)
-          .map((el) => el.className || el.tagName);
+      const name = (el) => el.getAttribute('class') || el.tagName;
+      const transitions = new Set();
+      const animations = new Set();
+      // Every element, and its ::before and ::after: several buttons draw
+      // their hover effect in a pseudo-element.
+      for (const el of document.querySelectorAll('body, body *')) {
+        for (const pseudo of [null, '::before', '::after']) {
+          const style = getComputedStyle(el, pseudo);
+          const label = name(el) + (pseudo || '');
+          if (seconds(style.transitionDuration) > 0.01) {
+            transitions.add(label);
+          }
+          if (style.animationName !== 'none' &&
+              seconds(style.animationDuration) > 0.01) {
+            animations.add(label);
+          }
+        }
+      }
+      const fade = getComputedStyle(document.querySelector('article.active'));
       return {
-        fade: article.animationName === 'none' ? 0 :
-            seconds(article.animationDuration),
-        transitions: [...new Set(animated)],
+        fade: fade.animationName === 'none' ? 0 : seconds(fade.animationDuration),
+        transitions: [...transitions],
+        animations: [...animations],
       };
     });
     expect(motion.fade, 'page fade-in duration (s)').toBeLessThanOrEqual(0.01);
+    expect(motion.animations, 'elements with animations').toEqual([]);
     expect(motion.transitions, 'elements with transitions').toEqual([]);
   });
+
+  // Without the preference the motion is there, so the test above is not
+  // passing only because nothing on the page ever moved.
+  test('the motion is present when reduced motion is not requested',
+      async ({browser}) => {
+        const context = await browser.newContext({reducedMotion: 'no-preference'});
+        const page = await context.newPage();
+        await page.goto('/');
+        const found = await page.evaluate(() => {
+          const has = (el, pseudo) => parseFloat(
+              getComputedStyle(el, pseudo).transitionDuration) > 0.01;
+          return {
+            fade: getComputedStyle(document.querySelector('article.active'))
+                .animationName,
+            button: has(document.querySelector('.form-btn'), '::before'),
+            sidebar: has(document.querySelector('.sidebar')),
+          };
+        });
+        await context.close();
+        expect(found).toEqual({fade: 'fade', button: true, sidebar: true});
+      });
 });
