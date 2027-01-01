@@ -1,0 +1,24 @@
+# Docker build context for tests/Dockerfile. The Dockerfile copies only an
+# allowlist (Makefile, Gemfile files, serve.py, playwright.config.js, package
+# files, src/, tests/); these rules keep anything else out of the context too.
+*
+!Makefile
+!Gemfile
+!Gemfile.lock
+!serve.py
+!playwright.config.js
+!package.json
+!package-lock.json
+!src/
+!src/**
+!tests/
+!tests/**
+# Generated or local files inside the allowed folders
+tests/results
+tests/report
+**/__pycache__
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/.npmrc
