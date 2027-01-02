@@ -27,6 +27,10 @@ COPY tests ./tests
 RUN mkdir -p tests/results tests/report \
     && chown pwuser:pwuser tests/results tests/report
 
+# This image runs the tests once and exits. It has no service to probe, so it
+# opts out of health checks explicitly (Trivy DS-0026).
+HEALTHCHECK NONE
+
 USER pwuser
 ENV CI=1 PYTHONDONTWRITEBYTECODE=1
 CMD ["node_modules/.bin/playwright", "test"]
